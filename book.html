@@ -37,7 +37,7 @@
     button { font: inherit; color: inherit; }
 
     /* ───────── Layout ───────── */
-    .app { min-height: 100vh; min-height: 100dvh; display: grid; }
+    .app { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 920px) { .app { grid-template-columns: minmax(380px, 5fr) 7fr; } }
 
     /* ───────── Hero (left / top) ───────── */
@@ -91,7 +91,7 @@
     }
 
     /* ───────── Panel ───────── */
-    .panel { padding: 0 1rem 7rem; margin-top: -2.4rem; position: relative; z-index: 2; }
+    .panel { padding: 0 1rem calc(2rem + env(safe-area-inset-bottom)); margin-top: -2.4rem; position: relative; z-index: 2; }
     @media (min-width: 920px) { .panel { padding: 2.5rem 3rem 3rem; margin-top: 0; display: grid; place-items: center; } }
     .card {
       width: 100%; max-width: 620px; margin: 0 auto; background: #fff; border-radius: 24px;
@@ -229,9 +229,8 @@
       display: flex; gap: .75rem; padding: 1rem 1.25rem 1.4rem; border-top: 1px solid var(--line); background: #fff;
     }
     @media (min-width: 560px) { .actions { padding: 1.1rem 2rem 1.6rem; } }
-    @media (max-width: 559px) {
-      .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(11,42,102,.12); }
-    }
+    /* Buttons stay in the normal page flow on every screen: a fixed bottom bar gets
+       covered by the iOS Safari toolbar and hides the last fields. */
     .btn {
       border: 0; border-radius: 14px; padding: .95rem 1.3rem; font-weight: 600; font-size: .95rem; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: .5rem; transition: transform .15s, box-shadow .25s, background .2s, opacity .2s;
@@ -270,7 +269,6 @@
     @keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(720deg); opacity: .9; } }
 
     .trust { text-align: center; font-size: .72rem; color: var(--ink-soft); margin: 1rem 0 0; }
-    @media (max-width: 559px) { .trust { display: none; } }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 
@@ -288,9 +286,42 @@
       .perks .ic, .qr-card { backdrop-filter: none; }
       .card { box-shadow: 0 10px 30px rgba(11,42,102,.12); }
       .step.active { animation-duration: .3s; }
-      .actions { transform: translateZ(0); box-shadow: 0 -4px 14px rgba(11,42,102,.1); }
       .btn.primary { box-shadow: 0 6px 14px rgba(27,79,160,.28); }
       .day.sel, .slot.sel { box-shadow: 0 4px 10px rgba(27,79,160,.28); }
+    }
+    @media (max-width: 559px) {
+      /* compact header so the form starts higher on phones */
+      .hero { padding: calc(.9rem + env(safe-area-inset-top)) 1.1rem 3.3rem; }
+      .hero .logo-chip { padding: .45rem .75rem; border-radius: 12px; }
+      .hero .logo-chip img { height: 24px; }
+      .hero h1 { font-size: 1.5rem; margin: .9rem 0 .35rem; }
+      .hero p.lead { font-size: .85rem; line-height: 1.45; }
+      .drop.d1 { width: 64px; height: 64px; top: 24px; }
+      .drop.d2 { display: none; }
+      .waves { height: 40px; }
+      .panel { padding-left: .75rem; padding-right: .75rem; }
+      .card { border-radius: 20px; }
+      .stepper { padding: 1rem .75rem .8rem; }
+      .steps .dot { width: 32px; height: 32px; font-size: .8rem; }
+      .steps::before, .steps .bar { top: 15px; }
+      .stage { padding: 1.25rem 1rem 1rem; }
+      .step h2 { font-size: 1.2rem; }
+      .step .sub { margin-bottom: 1.1rem; }
+      .actions { padding: .9rem 1rem 1.1rem; }
+      .btn { padding: .9rem 1.1rem; }
+      .cal { padding: .7rem .55rem; }
+      .day { font-size: .85rem; border-radius: 10px; }
+      .rv { padding: .8rem .85rem; }
+      .success { padding: 1.8rem 1rem 1.6rem; }
+      .success .row .btn { flex: 1 1 100%; }
+      .panel, .card, .actions { min-width: 0; }
+      .btn.primary { min-width: 0; }
+    }
+    @media (max-width: 380px) {
+      /* very narrow phones (iPhone SE): arrow-only Back so Confirm always fits */
+      #backBtn { width: 52px; padding: 0; font-size: 0; gap: 0; }
+      #backBtn svg { width: 20px; height: 20px; }
+      .btn { font-size: .9rem; }
     }
   </style>
 </head>
@@ -428,7 +459,7 @@
         </form>
 
         <div class="actions">
-          <button type="button" class="btn ghost" id="backBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Back</button>
+          <button type="button" class="btn ghost" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Back</button>
           <button type="button" class="btn primary" id="nextBtn"><span id="nextLabel">Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
@@ -557,7 +588,11 @@
     }, 350);
   }
   $("nextBtn").addEventListener("click", function () {
-    if (!rules[state.step]()) return;
+    if (!rules[state.step]()) {
+      var bad = steps[state.step].querySelector(".field.invalid") || $("slotErrWrap");
+      if (bad) bad.scrollIntoView({ block: "center" });
+      return;
+    }
     if (state.step < 3) go(state.step + 1); else submit();
   });
   $("backBtn").addEventListener("click", function () { if (state.step > 0) go(state.step - 1, true); });
