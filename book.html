@@ -273,6 +273,25 @@
     @media (max-width: 559px) { .trust { display: none; } }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+
+    /* ───────── Mobile smoothness ───────── */
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+    body { overflow-x: clip; }
+    button, .day, .slot, .steps li { touch-action: manipulation; }
+    @media (hover: none) {
+      .day:hover:not(:disabled):not(.sel), .slot:hover, .btn.primary:hover:not(:disabled) { transform: none; box-shadow: none; }
+      .slot:hover { border-color: var(--line); }
+    }
+    @media (max-width: 919px) {
+      /* static decoration: no always-running animations or blur while scrolling */
+      .waves svg, .drop { animation: none !important; }
+      .perks .ic, .qr-card { backdrop-filter: none; }
+      .card { box-shadow: 0 10px 30px rgba(11,42,102,.12); }
+      .step.active { animation-duration: .3s; }
+      .actions { transform: translateZ(0); box-shadow: 0 -4px 14px rgba(11,42,102,.1); }
+      .btn.primary { box-shadow: 0 6px 14px rgba(27,79,160,.28); }
+      .day.sel, .slot.sel { box-shadow: 0 4px 10px rgba(27,79,160,.28); }
+    }
   </style>
 </head>
 <body>
@@ -530,7 +549,8 @@
     $("nextLabel").textContent = n === 3 ? "Confirm booking" : "Continue";
     if (n === 3) buildReview();
     if (n === 2) renderCal();
-    window.scrollTo({ top: window.innerWidth < 920 ? 0 : 0, behavior: "smooth" });
+    // jump (no smooth scroll) to the top of the card so the hero isn't re-scrolled on every step
+    window.scrollTo(0, window.innerWidth < 920 ? Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - 10) : 0);
     setTimeout(function () {
       var first = steps[n].querySelector("input:not([type=hidden]),select,textarea");
       if (first && n < 2 && window.innerWidth > 920) first.focus({ preventScroll: true });
@@ -571,7 +591,7 @@
     state.slot = null;
     $("slotErrWrap").style.display = "none";
     renderCal();
-    setTimeout(function () { $("slotsWrap").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 250);
+    setTimeout(function () { $("slotsWrap").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 560);
   });
   function renderSlots() {
     $("slotsWrap").classList.toggle("open", !!state.date);
@@ -654,7 +674,7 @@
     $("sSlot").textContent = s.text;
     $("sProd").textContent = p.product + " · " + p.serial;
     $("success").classList.add("show");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - 10));
     confetti();
     $("icsBtn").onclick = function () { ics(p, s); };
   }
