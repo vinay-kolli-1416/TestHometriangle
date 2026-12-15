@@ -52,12 +52,10 @@
     .steps li { display: flex; align-items: center; gap: .5rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: .4rem .8rem .4rem .4rem; font-size: .78rem; backdrop-filter: blur(6px); }
     .steps b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--blue); font-size: .75rem; }
 
-    .open { display: none; margin: 1.4rem auto 0; padding: .95rem 1.4rem; border-radius: 14px; background: #fff; color: var(--blue); font-weight: 700; text-decoration: none; box-shadow: 0 14px 30px rgba(0,0,0,.22); transition: transform .2s; }
+    .open { display: inline-block; margin: 1.4rem auto 0; padding: .95rem 1.4rem; border-radius: 14px; background: #fff; color: var(--blue); font-weight: 700; text-decoration: none; box-shadow: 0 14px 30px rgba(0,0,0,.22); transition: transform .2s; }
     .open:active { transform: scale(.97); }
     .alt { margin-top: 1.1rem; font-size: .8rem; opacity: .85; }
     .alt a { color: #fff; font-weight: 600; }
-    .touch .open { display: inline-block; }
-    .touch .qr-wrap, .touch .cap { display: none; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; } }
   </style>
 </head>
@@ -103,8 +101,6 @@
         var qr = qrcode(0, "M"); qr.addData(target); qr.make();
         document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
       } catch (e) { document.querySelector(".qr-wrap").style.display = "none"; document.querySelector(".cap").style.display = "none"; document.getElementById("openBtn").style.display = "inline-block"; }
-      // On a phone the person has already "scanned" — show a button instead of a QR.
-      if (window.matchMedia("(pointer: coarse)").matches && innerWidth < 820) document.body.classList.add("touch");
     })();
   </script>
 </body>
